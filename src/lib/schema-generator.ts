@@ -50,7 +50,9 @@ function buildBusinessEntity(opts: { aggregateRating?: AggregateRatingInput; wit
   const { aggregateRating, withOfferCatalog } = opts;
   const sameAs = Array.isArray(opts.sameAs) ? opts.sameAs : [...BUSINESS.sameAs];
   return {
-    "@type": ["LocalBusiness", "MassageTherapist"],
+    // "Organization" is named explicitly: some auditors (Semrush) only recognise the business as an
+    // Organization when the type says so, even though LocalBusiness is one.
+    "@type": ["Organization", "LocalBusiness", "MassageTherapist"],
     "@id": BUSINESS_ID,
     "name": BUSINESS.name,
     "url": `${BASE_URL}/`,
@@ -63,6 +65,14 @@ function buildBusinessEntity(opts: { aggregateRating?: AggregateRatingInput; wit
     "image": `${BASE_URL}/icons/icon-512.png`,
     "telephone": BUSINESS.phoneE164,
     "email": BUSINESS.email,
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": BUSINESS.phoneE164,
+      "email": BUSINESS.email,
+      "contactType": "customer service",
+      "areaServed": "US",
+      "availableLanguage": "English"
+    },
     ...(sameAs.length ? { "sameAs": sameAs } : {}),
     "description": "410 Muscle Therapy provides personalized massage therapy, sports massage, performance recovery, mobility restoration, and specialized muscle therapy services in Timonium, Maryland.",
     "address": {

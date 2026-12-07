@@ -346,7 +346,14 @@ export default function Footer() {
   }
 
   const servicesListRaw = (servicesData?.services || []).filter((s: any) => s.status === 'published' || s.status === undefined);
-  const servicesDataList = servicesListRaw.slice(0, 6).map((svc: any) => ({
+  // Settings > Footer > "Selected Footer Services": those services, in the chosen order; none chosen = all published.
+  const selectedIds: string[] = Array.isArray(footer?.services?.selectedServices) ? footer.services.selectedServices.map(String) : [];
+  const footerServicesList = selectedIds.length
+    ? selectedIds
+        .map((id) => servicesListRaw.find((s: any) => [s.slug, s.id, s._id].map(String).includes(id)))
+        .filter(Boolean)
+    : servicesListRaw;
+  const servicesDataList = footerServicesList.map((svc: any) => ({
     label: (typeof svc.menuLabel === "string" && svc.menuLabel.trim()) || svc.title,
     href: `/${svc.slug}/`
   }));

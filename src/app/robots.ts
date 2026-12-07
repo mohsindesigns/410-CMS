@@ -73,6 +73,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     // needs to render pages (blocking it breaks rendering, mobile-friendliness and image indexing).
     '/api/',
     '/admin/',
+    '/cdn-cgi/',
   ];
 
   // Specific AI bots, modern crawlers, and international search engines

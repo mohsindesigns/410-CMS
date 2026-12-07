@@ -150,8 +150,10 @@ export default function StickyServicesSection() {
                       <span className="text-gold font-mono text-[9.5px] font-bold tracking-[0.2em] uppercase px-2.5 py-0.5 bg-gold/10 rounded-full border border-gold/20">
                         {servicePrefix} {service.number || (index + 1).toString().padStart(2, '0')}
                       </span>
+                      {/* The leading space keeps the two labels apart in the page text ("SERVICE 01 01 / 11"),
+                          which otherwise reads as "SERVICE 011 / 11"; at the start of a line it is not drawn. */}
                       <span className="text-white/40 text-[10px] font-mono tracking-widest uppercase">
-                        {index + 1} / {items.length}
+                        {" "}{String(index + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
                       </span>
                     </div>
 

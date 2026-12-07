@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: { absolute: seo.metaTitle || "Privacy Policy | 410 Muscle Therapy" },
-    description: seo.metaDescription || "Learn how 410 Muscle Therapy collects, uses, stores, and protects your personal information, including form enquiries, cookies and analytics, email communications, and SMS privacy.",
+    description: seo.metaDescription || "How 410 Muscle Therapy collects, uses and protects your personal information, including form enquiries, cookies, analytics, emails and SMS.",
     alternates: {
       canonical: seo.canonicalUrl || pageUrl,
     },
