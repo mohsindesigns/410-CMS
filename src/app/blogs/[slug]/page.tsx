@@ -498,6 +498,11 @@ export default async function BlogPostPage({ params }: Props) {
 
   processedContent = cleanContentLinks(cleanMojibake(makeLinksDoFollow(processedContent)));
 
+  // Tables from the editor: wrap each one so a wide table scrolls sideways on a phone instead of widening the page.
+  processedContent = processedContent
+    .replace(/<table\b/gi, '<div class="overflow-x-auto"><table')
+    .replace(/<\/table>/gi, "</table></div>");
+
   return (
     <article className="min-h-screen bg-dark text-white selection:bg-gold selection:text-dark transition-colors duration-300 pb-24 relative overflow-x-clip font-sans">
       {/* Plain server-rendered <script>: crawlers see the structured data in the initial HTML (next/script injected it after hydration) */}
@@ -628,6 +633,7 @@ export default async function BlogPostPage({ params }: Props) {
               prose-table:w-full prose-table:border-collapse prose-table:my-6
               prose-th:bg-white/5 prose-th:text-white prose-th:p-3 prose-th:border prose-th:border-white/10 prose-th:text-left prose-th:text-[13px]
               prose-td:p-3 prose-td:border prose-td:border-white/10 prose-td:text-white/70 prose-td:text-[13px]
+              [&_td_p]:my-0 [&_th_p]:my-0 [&_td_p]:text-[13px] [&_th_p]:text-[13px] [&_td_p]:leading-normal [&_th_p]:leading-normal [&_td_p]:text-inherit [&_th_p]:text-inherit [&_th_p]:font-semibold
               prose-strong:text-white prose-strong:font-bold"
               dangerouslySetInnerHTML={{ __html: processedContent }}
             />

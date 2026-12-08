@@ -159,7 +159,7 @@ const Navbar = () => {
           </Link>
 
           {/* ── Desktop Nav Links ──────────────────────── */}
-          <ul className="hidden md:flex items-center gap-7">
+          <ul className="hidden lg:flex items-center gap-5 xl:gap-7">
             {(companyLinks || []).map((link: any, linkIdx: number) => {
               const active = isLinkActive(link.href);
               const linkHref = normalizeNavHref(link.href);
@@ -200,7 +200,7 @@ const Navbar = () => {
                           handleLinkClick();
                         }}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-1 text-[13.5px] font-medium transition-colors duration-200
+                        className={`flex items-center gap-1 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200
                           ${activeMegaMenu === `mega-${linkIdx}` || active
                             ? 'text-gold'
                             : 'text-white/75 hover:text-white'
@@ -307,7 +307,7 @@ const Navbar = () => {
                     <button
                       type="button"
                       aria-haspopup="true"
-                      className={`flex items-center gap-1 text-[13.5px] font-medium transition-colors duration-200 cursor-pointer
+                      className={`flex items-center gap-1 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200 cursor-pointer
                         ${active ? 'text-gold' : 'text-white/75 hover:text-white'}`}
                     >
                       {link.icon && <Icon name={link.icon} className="h-4 w-4" />}
@@ -343,7 +343,7 @@ const Navbar = () => {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white/75 hover:text-gold text-[13.5px] font-medium transition-colors duration-200"
+                      className="whitespace-nowrap text-white/75 hover:text-gold text-[13.5px] font-medium transition-colors duration-200"
                     >
                       {link.label}
                     </a>
@@ -352,7 +352,7 @@ const Navbar = () => {
                       href={linkHref}
                       onClick={handleLinkClick}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-1 text-[13.5px] font-medium transition-colors duration-200
+                      className={`flex items-center gap-1 whitespace-nowrap text-[13.5px] font-medium transition-colors duration-200
                         ${active
                           ? 'text-gold border-b border-gold pb-0.5'
                           : 'text-white/75 hover:text-white'
@@ -373,7 +373,7 @@ const Navbar = () => {
               href={ctaHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex btn-gold"
+              className="hidden lg:inline-flex btn-gold whitespace-nowrap"
             >
               <Icon name={navbar.ctaIcon || "Calendar"} className="h-4 w-4 mr-1.5" />
               {navbar.ctaText || "Book Now"} <ArrowRight size={14} className="ml-1" />
@@ -382,7 +382,7 @@ const Navbar = () => {
             {/* Hamburger Button */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden w-10 h-10 border border-white/20 flex items-center justify-center text-white hover:border-gold hover:text-gold transition-colors"
+              className="lg:hidden w-10 h-10 border border-white/20 flex items-center justify-center text-white hover:border-gold hover:text-gold transition-colors"
               aria-label={(navbar as any).ariaToggle || "Toggle menu"}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-menu"
@@ -404,7 +404,7 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsMenuOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
             />
 
             {/* Menu Drawer */}
@@ -414,7 +414,7 @@ const Navbar = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="fixed inset-x-0 top-[76px] z-40 bg-dark border-b border-border-dark flex flex-col px-6 py-8 md:hidden gap-6 shadow-[0_12px_32px_rgba(0,0,0,0.8)] max-h-[calc(100dvh-76px)] overflow-y-auto"
+              className="fixed inset-x-0 top-[76px] z-40 bg-dark border-b border-border-dark flex flex-col px-6 py-8 lg:hidden gap-6 shadow-[0_12px_32px_rgba(0,0,0,0.8)] max-h-[calc(100dvh-76px)] overflow-y-auto"
             >
               <ul className="flex flex-col gap-4">
                 {(companyLinks || []).map((link: any, linkIdx: number) => {

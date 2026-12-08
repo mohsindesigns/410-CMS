@@ -1,17 +1,36 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { useEditor, EditorContent } from "@tiptap/react";
+import { useEditor, useEditorState, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
+import { TableKit } from "@tiptap/extension-table";
 import {
   Bold, Italic, Underline as UnderlineIcon, List, ListOrdered,
   Link as LinkIcon, Image as ImageIcon, Heading1, Heading2,
-  Heading3, Heading4, RemoveFormatting, Info
+  Heading3, Heading4, RemoveFormatting, Info, Table2
 } from "lucide-react";
 import MediaSelector from "./MediaSelector";
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/**
+ * Tab-separated text (copied from a spreadsheet or typed with tabs) -> table HTML, first row as the header.
+ * Returns "" when the text doesn't look like a table (needs 2+ lines and a tab on every line).
+ */
+function tsvToTableHtml(text: string): string {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n").filter((l) => l.trim() !== "");
+  if (lines.length < 2 || !lines.every((l) => l.includes("\t"))) return "";
+  const rows = lines.map((l) => l.split("\t").map((c) => c.trim()));
+  const cols = Math.max(...rows.map((r) => r.length));
+  const cell = (tag: "th" | "td", value = "") => `<${tag}><p>${escapeHtml(value)}</p></${tag}>`;
+  const row = (r: string[], tag: "th" | "td") =>
+    `<tr>${Array.from({ length: cols }, (_, i) => cell(tag, r[i])).join("")}</tr>`;
+  return `<table><tbody>${row(rows[0], "th")}${rows.slice(1).map((r) => row(r, "td")).join("")}</tbody></table>`;
+}
 
 interface RichTextEditorProps {
   content: any; // accepts string | string[] | null | undefined from DB
@@ -88,10 +107,17 @@ export default function RichTextEditor({
     setMounted(true);
   }, []);
 
+  // Lets the paste handler (set up once, below) reach the editor instance.
+  const editorRef = useRef<Editor | null>(null);
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
+        // StarterKit v3 already bundles Link and Underline; turn those copies off so the configured ones
+        // below are the only ones (duplicates triggered a TipTap warning and could add nofollow/_blank to links).
+        link: false,
+        underline: false,
       }),
       Underline,
       Link.configure({
@@ -109,6 +135,9 @@ export default function RichTextEditor({
       Image.configure({
         HTMLAttributes: { class: "max-w-full h-auto rounded-lg my-4" },
       }),
+      // Tables: without this the editor silently dropped any pasted table. Column resizing stays off so no
+      // fixed pixel widths get saved into the post (the site styles tables itself).
+      TableKit.configure({ table: { resizable: false } }),
     ],
     content: initialContent.current,
     immediatelyRender: false,
@@ -120,8 +149,22 @@ export default function RichTextEditor({
         class:
           "prose prose-sm max-w-none focus:outline-none min-h-[200px] px-4 py-3 text-[14px] text-[#1d2327] bg-white",
       },
+      // Tables copied from Word / Google Docs / Excel arrive as HTML and are handled by the table extension.
+      // Plain tab-separated text (e.g. "Massage timing<TAB>Main purpose...") is turned into a table here.
+      handlePaste: (_view, event) => {
+        const html = event.clipboardData?.getData("text/html") || "";
+        if (/<table[\s>]/i.test(html)) return false;
+        const tableHtml = tsvToTableHtml(event.clipboardData?.getData("text/plain") || "");
+        if (!tableHtml || !editorRef.current) return false;
+        editorRef.current.chain().focus().insertContent(tableHtml).run();
+        return true;
+      },
     },
   });
+  editorRef.current = editor;
+
+  // Re-render when the cursor moves into or out of a table, so the table tools appear right away.
+  const inTable = useEditorState({ editor, selector: ({ editor: e }) => !!e?.isActive("table") });
 
   // Sync content dynamically when changed externally and editor is not focused
   useEffect(() => {
@@ -272,7 +315,32 @@ export default function RichTextEditor({
             >
               <ImageIcon className="w-4 h-4" />
             </MenuButton>
+            <MenuButton
+              title="Insert Table (3 x 3 with a header row) - you can also paste a table from Word, Google Docs or Excel"
+              onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+              isActive={!!inTable}
+            >
+              <Table2 className="w-4 h-4" />
+            </MenuButton>
           </div>
+
+          {/* Table tools: only while the cursor is inside a table */}
+          {inTable && (
+            <div className="flex items-center gap-0.5 pr-2 mr-2 border-r border-[#dcdcde] text-[11px] font-semibold">
+              {[
+                { label: "+ Row", title: "Add a row below", run: () => editor.chain().focus().addRowAfter().run() },
+                { label: "+ Column", title: "Add a column to the right", run: () => editor.chain().focus().addColumnAfter().run() },
+                { label: "− Row", title: "Delete this row", run: () => editor.chain().focus().deleteRow().run() },
+                { label: "− Column", title: "Delete this column", run: () => editor.chain().focus().deleteColumn().run() },
+                { label: "Header row", title: "Turn the first row into a header (or back)", run: () => editor.chain().focus().toggleHeaderRow().run() },
+                { label: "Delete table", title: "Delete the whole table", run: () => editor.chain().focus().deleteTable().run() },
+              ].map((b) => (
+                <MenuButton key={b.label} title={b.title} onClick={b.run}>
+                  <span className="px-0.5 whitespace-nowrap">{b.label}</span>
+                </MenuButton>
+              ))}
+            </div>
+          )}
 
           <div className="flex items-center gap-0.5">
             <MenuButton
@@ -390,6 +458,12 @@ export default function RichTextEditor({
         .ProseMirror a:hover { text-decoration: none !important; opacity: 0.8; }
         .ProseMirror blockquote { border-left: 3px solid #dcdcde; padding-left: 1em; font-style: italic; margin-bottom: 1em; }
         .ProseMirror p { margin-bottom: 0.75em; }
+        .ProseMirror .tableWrapper { overflow-x: auto; margin: 1em 0; }
+        .ProseMirror table { border-collapse: collapse; width: 100%; margin: 0; table-layout: fixed; }
+        .ProseMirror th, .ProseMirror td { border: 1px solid #c3c4c7; padding: 6px 8px; vertical-align: top; position: relative; min-width: 60px; }
+        .ProseMirror th { background: #f0f0f1; font-weight: 600; text-align: left; }
+        .ProseMirror th p, .ProseMirror td p { margin: 0; }
+        .ProseMirror .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgba(34, 113, 177, 0.15); pointer-events: none; }
       `}</style>
     </div>
   );

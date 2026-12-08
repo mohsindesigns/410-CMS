@@ -464,13 +464,24 @@ export default function ServiceDetailTemplate({ pageData, params: syncParams, re
            ════════════════════════════════════════════════════════ */}
         <div className="bg-dark-2 border-b border-border-dark py-8 relative z-10">
           <div className="site-container">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {statsList.map((stat: any, idx: number) => (
-                <div key={idx} className="p-5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-gold/40 shadow-xl transition-all duration-300 group text-center">
-                  <span className="text-gold font-serif text-[26px] md:text-[32px] font-bold block leading-none mb-1 group-hover:scale-105 transition-transform">{stat.value}</span>
-                  <span className="text-white/60 text-[10.5px] font-mono uppercase tracking-widest">{stat.label}</span>
-                </div>
-              ))}
+            {/* 2 x 2 until desktop: four boxes in a row are too narrow on a tablet */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {statsList.map((stat: any, idx: number) => {
+                // Long values (e.g. "Personalized") shrink to fit their box instead of spilling into the next one;
+                // short ones ("7+ Yrs", "5,000+") keep the normal size. 0.62em is a safe average glyph width for the font.
+                const chars = Math.max(String(stat.value || "").length, 1);
+                return (
+                  <div key={idx} className="p-5 rounded-lg bg-white/[0.03] border border-white/10 hover:border-gold/40 shadow-xl transition-all duration-300 group text-center min-w-0 [container-type:inline-size]">
+                    <span
+                      className="text-gold font-serif font-bold block leading-none mb-1 whitespace-nowrap group-hover:scale-105 transition-transform [--stat-max:26px] md:[--stat-max:32px]"
+                      style={{ fontSize: `min(var(--stat-max), calc(100cqw / ${(chars * 0.62).toFixed(2)}))` }}
+                    >
+                      {stat.value}
+                    </span>
+                    <span className="text-white/60 text-[10.5px] font-mono uppercase tracking-widest">{stat.label}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
