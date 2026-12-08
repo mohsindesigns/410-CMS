@@ -49,8 +49,10 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Removed / mistyped URLs that were linked from articles -> closest live page (the old rule sent one of them to the homepage)
-      { source: '/russian-massage-maryland', destination: '/blogs/what-is-russian-massage/', permanent: true },
-      { source: '/blogs/muscle-therapy-maryland-guide', destination: '/blogs/complete-natural-guide-to-muscle-therapy/', permanent: true },
+      // what-is-russian-massage is a draft (404), so this goes to the closest live service page instead
+      { source: '/russian-massage-maryland', destination: '/maryland-sports-massage-therapist/', permanent: true },
+      // complete-natural-guide-to-muscle-therapy no longer exists (404); /services/ is the overview of every therapy
+      { source: '/blogs/muscle-therapy-maryland-guide', destination: '/services/', permanent: true },
       { source: '/health-wellness/deep-tissue-massage-for-muscle-knots', destination: '/deep-tissue-massage-maryland/', permanent: true },
       { source: '/health-wellness/myofascial-release-therapy-benefits', destination: '/myofascial-release-maryland/', permanent: true },
       {
