@@ -313,6 +313,24 @@ export default async function BlogPostPage({ params }: Props) {
     ? new Date(post.updatedAt || post.publishedAt || post.createdAt)
     : new Date("2026-07-24T16:08:21Z")
   ).toISOString();
+  const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  // "Updated" is shown only when the post changed on a later day than it was published.
+  const showUpdated = modifiedDate.slice(0, 10) > publishDate.slice(0, 10);
+
+  // The author box and Person schema use the homepage leadership profile and the certificates list from the
+  // CMS (photo, bio, credentials), so they stay in step with the dashboard instead of repeating it here.
+  const leadership = globalContent.leadership || {};
+  const plainText = (s: any) => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const absoluteUrl = (src: string) => (!src ? "" : /^https?:\/\//.test(src) ? src : `${BASE_URL}${src.startsWith("/") ? "" : "/"}${src}`);
+  const isLeadAuthor = !!leadership.signatureName && authorInfo.name.toLowerCase() === String(leadership.signatureName).toLowerCase();
+  const authorPhoto = absoluteUrl(authorInfo.avatar || (isLeadAuthor ? leadership.image : ""));
+  const authorBio = isLeadAuthor ? plainText(leadership.desc1).split(/(?<=[.!?])\s+/).slice(0, 2).join(" ") : "";
+  const authorCredentials: string[] = isLeadAuthor && Array.isArray(globalContent.certificates?.items)
+    ? globalContent.certificates.items.map((c: any) => [plainText(c.title), plainText(c.issuer)].filter(Boolean).join(" · ")).filter(Boolean)
+    : [];
+  const authorSameAs: string[] = (Array.isArray(globalContent.footer?.social) ? globalContent.footer.social : [])
+    .map((s: any) => s?.href)
+    .filter((h: any) => typeof h === "string" && /^https?:\/\//.test(h));
 
   // JSON-LD images must be absolute URLs; the SEO "featured image" wins over the post's own image.
   const schemaImage = (() => {
@@ -389,7 +407,18 @@ export default async function BlogPostPage({ params }: Props) {
           "@type": "Person",
           "@id": `${BASE_URL}/#/schema/person/${post.author?._id || "antoine-lyles"}`,
           "name": authorInfo.name,
-          "jobTitle": authorInfo.role
+          "jobTitle": authorInfo.role,
+          ...(isLeadAuthor ? { "url": `${BASE_URL}/`, "worksFor": { "@id": `${BASE_URL}/#business` } } : {}),
+          ...(authorPhoto ? { "image": authorPhoto } : {}),
+          ...(authorBio ? { "description": authorBio } : {}),
+          ...(isLeadAuthor && authorSameAs.length ? { "sameAs": authorSameAs } : {}),
+          ...(authorCredentials.length ? {
+            "hasCredential": authorCredentials.map((name) => ({
+              "@type": "EducationalOccupationalCredential",
+              "name": name,
+              "credentialCategory": "certificate"
+            }))
+          } : {})
         },
         "headline": post.title,
         "description": tidyDescription(post.seo?.metaDescription, 300) || smartDescription(post.excerpt, 300) || post.title,
@@ -539,8 +568,14 @@ export default async function BlogPostPage({ params }: Props) {
 
             <span className="inline-flex items-center gap-1.5 text-white/70 font-mono font-medium">
               <Calendar className="w-3.5 h-3.5 text-gold" />
-              {formattedDate}
+              Published <time dateTime={publishDate}>{formattedDate}</time>
             </span>
+
+            {showUpdated && (
+              <span className="inline-flex items-center gap-1.5 text-white/70 font-mono font-medium">
+                Updated <time dateTime={modifiedDate}>{shortDate(modifiedDate)}</time>
+              </span>
+            )}
 
             <span className="inline-flex items-center gap-1.5 font-mono font-bold text-gold">
               <Clock className="w-3.5 h-3.5" />
@@ -598,14 +633,36 @@ export default async function BlogPostPage({ params }: Props) {
             />
 
             {/* Author Byline / Bio Box */}
-            <div className="mt-12 p-6 sm:p-7 rounded-2xl bg-dark-2/90 border border-white/10 flex items-center gap-4 sm:gap-5 shadow-xl">
-              <div className="w-12 h-12 rounded-full border border-gold/30 shrink-0 bg-gold/10 flex items-center justify-center">
-                <User className="w-6 h-6 text-gold" />
-              </div>
+            <div className="mt-12 p-6 sm:p-7 rounded-2xl bg-dark-2/90 border border-white/10 flex items-start gap-4 sm:gap-5 shadow-xl">
+              {authorPhoto ? (
+                <img
+                  src={authorPhoto}
+                  alt={`${authorInfo.name}, ${authorInfo.role}`}
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="w-16 h-16 rounded-full border border-gold/30 shrink-0 object-cover"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full border border-gold/30 shrink-0 bg-gold/10 flex items-center justify-center">
+                  <User className="w-6 h-6 text-gold" />
+                </div>
+              )}
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-widest text-gold block mb-0.5">Written By</span>
-                <h4 className="text-base sm:text-lg font-bold text-white truncate">{authorInfo.name}</h4>
+                <h4 className="text-base sm:text-lg font-bold text-white">{authorInfo.name}</h4>
                 <p className="text-xs text-white/60 mt-0.5">{authorInfo.role}</p>
+                {authorBio && <p className="text-sm text-white/70 leading-relaxed mt-3">{authorBio}</p>}
+                {authorCredentials.length > 0 && (
+                  <ul className="mt-3 space-y-1">
+                    {authorCredentials.map((c) => (
+                      <li key={c} className="text-xs text-white/60 flex items-start gap-2">
+                        <span className="text-gold mt-0.5" aria-hidden="true">✓</span>
+                        <span>{c}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           </div>
