@@ -7,6 +7,7 @@ import Link from "next/link";
 import { iconMap } from "@/config/icons";
 import { BUSINESS } from "../lib/businessInfo";
 import { buildHoursLines } from "../lib/hours";
+import { DEFAULT_SERVICE_AREAS, resolveServiceAreas, splitZips, type ServiceAreasContent } from "../lib/serviceAreas";
 
 /** Strip HTML tags and return plain text */
 function stripHtml(html: string): string {
@@ -196,6 +197,55 @@ function MapPlaceholder({ addressText, embedUrl, iframeHtml }: { addressText: st
         <p className="text-white/55 text-[10.5px] font-medium text-center whitespace-pre-line leading-tight">{addressText}</p>
       </div>
     </div>
+  );
+}
+
+/* ── Areas We Serve ────────────────────────────────────── */
+function ServiceAreas({ title, items }: ServiceAreasContent) {
+  const areas = items
+    .map((item) => ({ name: String(item?.name ?? "").trim(), zips: splitZips(item?.zips) }))
+    .filter((area) => area.name);
+  if (areas.length === 0) return null;
+  const zipCount = new Set(areas.flatMap((a) => a.zips)).size;
+
+  return (
+    <section
+      aria-labelledby="footer-areas-heading"
+      className="grid grid-cols-1 lg:grid-cols-[1fr_3fr] gap-6 lg:gap-12 py-10 md:py-12 border-b border-border-dark"
+    >
+      <div className="flex items-start gap-3.5 text-left">
+        <span className="w-10 h-10 flex-shrink-0 rounded-full bg-gold-muted text-gold flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </span>
+        <div>
+          <h2 id="footer-areas-heading" className="text-white font-bold text-[12px] tracking-[0.18em] uppercase leading-relaxed">
+            {title.trim() || DEFAULT_SERVICE_AREAS.title}
+          </h2>
+          <p className="text-white/60 text-[13px] mt-1">
+            {areas.length} {areas.length === 1 ? "community" : "communities"}{zipCount > 0 && <>, {zipCount} ZIP {zipCount === 1 ? "code" : "codes"}</>}
+          </p>
+        </div>
+      </div>
+
+      <ul className="flex flex-wrap gap-2 sm:gap-2.5">
+        {areas.map((area, i) => (
+          <li
+            key={`${area.name}-${i}`}
+            className="flex flex-wrap items-center gap-1.5 max-w-full rounded-[20px] border border-white/10 bg-white/[0.04] px-1.5 py-1.5"
+          >
+            <span className="text-white/85 text-[13px] leading-5 px-1.5">{area.name}</span>
+            {area.zips.map((zip) => (
+              <span key={zip} className="rounded-full bg-gold-muted text-gold text-[12px] leading-5 font-medium tabular-nums px-2">
+                {" "}{zip}
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -468,6 +518,8 @@ export default function Footer() {
             </div>
 
           </div>
+
+          <ServiceAreas {...resolveServiceAreas(rawFooter.serviceAreas)} />
 
           {/* ── Bottom bar ───────────────────────────── */}
           <div className="flex flex-col sm:flex-row items-center justify-between py-6 gap-3 text-center sm:text-left">

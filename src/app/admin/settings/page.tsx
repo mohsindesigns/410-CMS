@@ -9,6 +9,8 @@ import { Briefcase, FileText, Save, Loader2, Settings, LayoutTemplate, Type, Ima
 import Link from "next/link";
 import * as LucideIcons from "lucide-react";
 import ImageField from "@/components/admin/ImageField";
+import ServiceAreasField from "@/components/admin/ServiceAreasField";
+import { resolveServiceAreas } from "@/lib/serviceAreas";
 import dynamic from "next/dynamic";
 const RichTextEditor = dynamic(() => import("@/components/admin/RichTextEditor"), { 
   ssr: false,
@@ -841,6 +843,9 @@ export default function SettingsEditor() {
                       </button>
                    </div>
                 </SettingsRow>
+               <SettingsRow label="Areas We Serve" description="The areas and ZIP codes shown above the copyright line in the footer. Separate several ZIP codes with commas. Remove every area to hide the section.">
+                  <ServiceAreasField value={resolveServiceAreas(data.footer?.serviceAreas)} onChange={(v) => updateData("footer", "serviceAreas", v)} />
+               </SettingsRow>
                <SettingsRow label="Certifications">
                   <div className="space-y-4">
                      {(data.footer?.certifications || []).map((cert: any, i: number) => (
@@ -916,12 +921,6 @@ export default function SettingsEditor() {
                   <RichTextEditor
                     content={data.footer?.contact?.emergency || ""}
                     onChange={(v) => updateData("footer", "contact", { ...data.footer.contact, emergency: v })}
-                  />
-               </SettingsRow>
-               <SettingsRow label="Service Areas" description="Supports HTML.">
-                  <RichTextEditor
-                    content={data.footer?.contact?.areas || ""}
-                    onChange={(v) => updateData("footer", "contact", { ...data.footer.contact, areas: v })}
                   />
                </SettingsRow>
                <SettingsRow label="Office Hours" description="Set open and close time for each day, or mark it closed. Days with identical hours are merged automatically in the footer.">
