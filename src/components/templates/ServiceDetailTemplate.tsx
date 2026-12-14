@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import Link from 'next/link';
 import {
@@ -79,6 +80,7 @@ function sh(html: string | undefined | null): string {
 
 export default function ServiceDetailTemplate({ pageData, params: syncParams, relatedPosts }: { pageData?: any, params?: any, relatedPosts?: any[] }) {
   const { services: servicesData, globalMetadata, serviceDetailPage: globalServiceDetailPage, allBlogs, blogSection } = useContent();
+  const altFor = useImageAlt();
 
   const resolvedSlug = pageData?.slug || (syncParams?.slug ? (Array.isArray(syncParams.slug) ? syncParams.slug.join('/') : syncParams.slug) : null);
   const servicesList = (servicesData as any)?.services || [];
@@ -241,8 +243,8 @@ export default function ServiceDetailTemplate({ pageData, params: syncParams, re
   const serviceImage = cleanImageSrc(service.image);
   const heroImageSrc = cleanImageSrc(service.heroImage) || serviceImage;
   const overviewImageSrc = cleanImageSrc(service.overviewImage) || serviceImage;
-  const heroImageAlt = typeof service.heroImageAlt === 'string' ? service.heroImageAlt.trim() : "";
-  const overviewImageAlt = (typeof service.overviewImageAlt === 'string' ? service.overviewImageAlt.trim() : "") || serviceName;
+  const heroImageAlt = altFor(heroImageSrc, typeof service.heroImageAlt === 'string' ? service.heroImageAlt.trim() : "");
+  const overviewImageAlt = altFor(overviewImageSrc, (typeof service.overviewImageAlt === 'string' ? service.overviewImageAlt.trim() : "") || serviceName);
   const heroImagePosition = typeof service.heroImagePosition === 'string' ? service.heroImagePosition.trim() : "";
   const overviewImagePosition = typeof service.overviewImagePosition === 'string' ? service.overviewImagePosition.trim() : "";
 

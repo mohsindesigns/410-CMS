@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -22,6 +23,7 @@ interface TestimonialsProps {
 export default function TestimonialsSection({ label: labelProp, title1: title1Prop, title2: title2Prop, description, reviewKeys }: TestimonialsProps = {}) {
   const [activeIdx, setActiveIdx] = useState(0);
   const { testimonials } = useContent();
+  const altFor = useImageAlt();
 
   const {
     label: labelDefault = "Clients Love Us",
@@ -181,7 +183,7 @@ export default function TestimonialsSection({ label: labelProp, title1: title1Pr
                 <div className="img-testimonial-tile relative w-full h-full">
                   <Image
                     src={result.image}
-                    alt={result.label || result.caption || "Testimonial result"}
+                    alt={altFor(result.image, result.imageAlt || result.label || result.caption || "Testimonial result")}
                     fill
                     sizes="(max-width: 640px) 45vw, 20vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"

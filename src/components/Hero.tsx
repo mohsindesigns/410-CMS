@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import { stripHtml } from "../lib/utils";
 
 export default function HeroSection() {
   const { hero, globalMetadata } = useContent();
+  const altFor = useImageAlt();
 
   const {
     label = "Performance Recovery Specialist • Est. 2020",
@@ -55,7 +57,7 @@ export default function HeroSection() {
         {!image ? null : image.startsWith('http') || image.startsWith('/uploads') || image.startsWith('/cdn-images') ? (
           <img
             src={image}
-            alt={imageAlt}
+            alt={altFor(image, imageAlt)}
             loading="eager"
             fetchPriority="high"
             decoding="async"
@@ -64,7 +66,7 @@ export default function HeroSection() {
         ) : (
           <Image
             src={image}
-            alt={imageAlt}
+            alt={altFor(image, imageAlt)}
             fill
             sizes="100vw"
             className="object-cover object-right lg:object-center filter contrast-105"

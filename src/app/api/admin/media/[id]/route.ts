@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { hasPermission } from '@/lib/rbac';
 import connectToDatabase from '@/lib/mongodb';
 import Media from '@/models/Media';
+import { updateMediaMeta } from '@/lib/mediaUpdate';
 import { unlink } from 'fs/promises';
 import path from 'path';
 
@@ -16,19 +17,7 @@ export async function PATCH(
     const { id } = await params;
     await connectToDatabase();
     const body = await req.json();
-    const { alt, title, description } = body;
-
-    const updatedMedia = await Media.findByIdAndUpdate(
-      id,
-      { alt, title, description, updatedAt: Date.now() },
-      { new: true }
-    );
-
-    if (!updatedMedia) {
-      return NextResponse.json({ error: 'Media not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(updatedMedia);
+    return await updateMediaMeta(req, body, id);
   } catch (error: any) {
     console.error('Media update error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

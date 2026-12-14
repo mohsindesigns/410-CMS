@@ -820,8 +820,9 @@ export default function HomeEditor({ pageId, data, setData }: { pageId: string, 
                           newItems[i] = { ...newItems[i], image: url };
                           updateSection("process", "items", newItems);
                         }}
-                        altValue={step.title || ""}
-                        onAltChange={() => {}}
+                        altValue={step.imageAlt || ""}
+                        onAltChange={(alt) => updateSection("process", "items", (items: any[] = []) =>
+                          items.map((it: any, idx: number) => (idx === i ? { ...it, imageAlt: alt } : it)))}
                       />
                       <div className="space-y-2 pt-1">
                         <div className="flex justify-between items-center">
@@ -1021,8 +1022,9 @@ export default function HomeEditor({ pageId, data, setData }: { pageId: string, 
                           newRes[i] = { ...newRes[i], image: url };
                           updateSection("testimonials", "results", newRes);
                         }}
-                        altValue={res.label || ""}
-                        onAltChange={() => {}}
+                        altValue={res.imageAlt || ""}
+                        onAltChange={(alt) => updateSection("testimonials", "results", (results: any[] = []) =>
+                          results.map((r: any, idx: number) => (idx === i ? { ...r, imageAlt: alt } : r)))}
                       />
                     </div>
                   ))}

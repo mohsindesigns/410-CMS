@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useRef, useEffect, useState, useMemo } from "react";
 import Image from "next/image";
@@ -43,6 +44,7 @@ interface Button {
 
 
 const MarqueeItem = ({ project }: { project: Project }) => {
+  const altFor = useImageAlt();
   const [isHovered, setIsHovered] = useState(false);
   const itemRef = useRef<HTMLDivElement>(null);
 
@@ -88,7 +90,7 @@ const MarqueeItem = ({ project }: { project: Project }) => {
         {!project.image ? null : (project.image.startsWith('http') || project.image.startsWith('/uploads') || project.image.startsWith('/cdn-images')) ? (
           <img
             src={project.image}
-            alt={project.title}
+            alt={altFor(project.image, (project as any).imageAlt || project.title)}
             className="w-full h-full object-cover"
             style={{
               transform: isHovered ? "scale(1.1)" : "scale(1)",
@@ -98,7 +100,7 @@ const MarqueeItem = ({ project }: { project: Project }) => {
         ) : (
           <Image
             src={project.image}
-            alt={project.title}
+            alt={altFor(project.image, (project as any).imageAlt || project.title)}
             className="object-cover"
             fill
             quality={100}
@@ -295,6 +297,7 @@ const PremiumLightbox = ({
   image: any;
   onClose: () => void;
 }) => {
+  const altFor = useImageAlt();
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => {
@@ -324,7 +327,7 @@ const PremiumLightbox = ({
       <div className="relative max-w-full max-h-[90vh] aspect-video w-full px-4">
         <Image
           src={image}
-          alt="Project preview"
+          alt={altFor(image, "Project preview")}
           className="object-contain rounded-xl sm:rounded-2xl shadow-2xl"
           fill
           quality={100}

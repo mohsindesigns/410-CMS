@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,6 +16,7 @@ import PageBreadcrumb from "../PageBreadcrumb";
 
 export default function GalleryTemplate({ pageData }: { pageData?: any }) {
   const { galleryPage: globalGalleryPage, globalMetadata, portfolio: globalPortfolio, images } = useContent();
+  const altFor = useImageAlt();
 
   const pageContent = pageData?.content || {};
   const galleryPage = pageContent.galleryPage || globalGalleryPage || {};
@@ -68,7 +70,7 @@ export default function GalleryTemplate({ pageData }: { pageData?: any }) {
                   <div key={project._id || idx} className="relative aspect-[4/3] w-full overflow-hidden group rounded-lg shadow-xl border border-border-dark/60 bg-dark-3">
                     <img 
                       src={src} 
-                      alt={project.title || "Gallery image"} 
+                      alt={altFor(src, project.imageAlt || project.title || "Gallery image")} 
                       className="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 filter contrast-[1.02]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-dark/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">

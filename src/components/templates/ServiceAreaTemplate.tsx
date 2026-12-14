@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import React from "react";
 import { motion } from "framer-motion";
@@ -95,6 +96,7 @@ const ServiceCard = ({ service, index }: any) => {
 
 export default function ServiceAreaTemplate({ pageData }: { pageData?: any }) {
   const { services: dataRaw, faq } = useContent();
+  const altFor = useImageAlt();
   const services = ((dataRaw as any)?.services || []).filter((s: any) => s.status === 'published' || s.status === undefined);
 
   // Safely extract content overrides or fallbacks
@@ -227,7 +229,7 @@ export default function ServiceAreaTemplate({ pageData }: { pageData?: any }) {
           {bannerImg && (
             <img
               src={bannerImg}
-              alt={pageData?.title || "Service Area Banner"}
+              alt={altFor(bannerImg, hero?.imageAlt || pageData?.title || "Service Area Banner")}
               className="w-full h-full object-cover opacity-35"
             />
           )}
@@ -642,7 +644,7 @@ export default function ServiceAreaTemplate({ pageData }: { pageData?: any }) {
                 {overviewData.image && (
                   <img
                     src={overviewData.image}
-                    alt={overviewData.title}
+                    alt={altFor(overviewData.image, overviewData.imageAlt || overviewData.title)}
                     className="w-full h-[450px] object-cover hover:scale-105 transition-transform duration-700"
                   />
                 )}

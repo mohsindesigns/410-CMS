@@ -7,6 +7,7 @@ const MediaSchema = new mongoose.Schema({
   size: { type: Number, required: true },
   alt: { type: String, default: "" },
   title: { type: String, default: "" },
+  caption: { type: String, default: "" },
   description: { type: String, default: "" },
   width: { type: Number },
   height: { type: Number },

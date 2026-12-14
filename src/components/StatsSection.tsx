@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -7,6 +8,7 @@ import { stripHtml } from "../lib/utils";
 
 export default function StatsSection() {
   const { stats } = useContent();
+  const altFor = useImageAlt();
 
   const {
     label = "Our Achievements",
@@ -41,13 +43,13 @@ export default function StatsSection() {
             {!image ? null : image.startsWith('http') || image.startsWith('/uploads') || image.startsWith('/cdn-images') ? (
               <img
                 src={image}
-                alt={imageAlt}
+                alt={altFor(image, imageAlt)}
                 className="absolute inset-0 object-cover w-full h-full"
               />
             ) : (
               <Image
                 src={image}
-                alt={imageAlt}
+                alt={altFor(image, imageAlt)}
                 fill
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="object-cover"

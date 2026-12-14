@@ -617,13 +617,16 @@ export default function BlogPostEditor({ id, initialData }: BlogPostEditorProps)
       {showMediaSelector && (
         <MediaSelector
           onSelect={(item) => {
+            const seoImage = post.seo.featuredImage || item.url;
             setPost({
               ...post,
               featuredImage: item.url,
               seo: {
                 ...post.seo,
-                featuredImage: post.seo.featuredImage || item.url,
-                featuredImageAlt: post.seo.featuredImageAlt || item.alt || ""
+                featuredImage: seoImage,
+                // The alt text must describe the picture it sits with: a newly picked picture brings its own
+                // Media Library alt instead of keeping the previous picture's.
+                featuredImageAlt: seoImage === item.url ? (item.alt || "") : (post.seo.featuredImageAlt || "")
               }
             });
             setShowMediaSelector(false);

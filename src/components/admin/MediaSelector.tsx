@@ -20,7 +20,55 @@ export default function MediaSelector({ onSelect, onClose, title = "Select Asset
   const [activeTab, setActiveTab] = useState<'library' | 'upload'>('library');
   const [uploading, setUploading] = useState(false);
   const [selectedItem, setSelectedItem] = useState<any>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSave = useRef<any>(null);
+
+  // Alt text / caption typed in the sidebar save on their own (half a second after typing stops).
+  const saveMeta = async (item: any) => {
+    pendingSave.current = null;
+    setSaveState('saving');
+    try {
+      const res = await fetch("/api/admin/media", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item._id, alt: item.alt || "", caption: item.caption || "" })
+      });
+      setSaveState(res.ok ? 'saved' : 'error');
+    } catch (err) {
+      setSaveState('error');
+    }
+  };
+
+  const editMeta = (field: 'alt' | 'caption', value: string) => {
+    if (!selectedItem) return;
+    const next = { ...selectedItem, [field]: value };
+    setSelectedItem(next);
+    setMedia(prev => prev.map(m => m._id === next._id ? { ...m, [field]: value } : m));
+    pendingSave.current = next;
+    setSaveState('saving');
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => saveMeta(next), 500);
+  };
+
+  // Never drop a pending save: run it right away when another image is picked, on Select, or when the window closes.
+  const flushSave = () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (pendingSave.current) saveMeta(pendingSave.current);
+  };
+  useEffect(() => () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    const item = pendingSave.current;
+    if (item) {
+      fetch("/api/admin/media", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item._id, alt: item.alt || "", caption: item.caption || "" }),
+        keepalive: true,
+      }).catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     fetchMedia();
@@ -144,8 +192,9 @@ export default function MediaSelector({ onSelect, onClose, title = "Select Asset
                     {filteredMedia.map((item) => (
                       <div
                         key={String(item._id)}
-                        onClick={() => setSelectedItem(item)}
+                        onClick={() => { flushSave(); setSaveState('idle'); setSelectedItem(item); }}
                         onDoubleClick={() => {
+                          flushSave();
                           onSelect(item);
                           onClose();
                         }}
@@ -227,34 +276,29 @@ export default function MediaSelector({ onSelect, onClose, title = "Select Asset
                      <div className="space-y-1">
                         <label className="text-[11px] font-bold text-[#646970] uppercase">Alt Text</label>
                         <div className="flex flex-col gap-1">
-                          <input 
-                            type="text" 
-                            value={selectedItem.alt || ""} 
-                            onChange={(e) => {
-                              const newAlt = e.target.value;
-                              // Update local state for immediate feedback
-                              setSelectedItem({ ...selectedItem, alt: newAlt });
-                              setMedia(prev => prev.map(m => m._id === selectedItem._id ? { ...m, alt: newAlt } : m));
-                              
-                              // Debounced save
-                              if ((window as any).mediaDebounce) clearTimeout((window as any).mediaDebounce);
-                              (window as any).mediaDebounce = setTimeout(async () => {
-                                try {
-                                  await fetch("/api/admin/media", {
-                                    method: "PATCH",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ id: selectedItem._id, alt: newAlt })
-                                  });
-                                } catch (err) {
-                                  console.error("Failed to save alt text");
-                                }
-                              }, 500);
-                            }}
-                            className="w-full bg-white border border-[#c3c4c7] px-2 py-1 text-[12px] outline-none focus:border-[#2271b1]" 
+                          <input
+                            type="text"
+                            value={selectedItem.alt || ""}
+                            onChange={(e) => editMeta('alt', e.target.value)}
+                            className="w-full bg-white border border-[#c3c4c7] px-2 py-1 text-[12px] outline-none focus:border-[#2271b1]"
                             placeholder="Describe this image..."
                           />
-                          <p className="text-[10px] text-[#646970] italic">Changes are saved automatically.</p>
                         </div>
+                     </div>
+                     <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-[#646970] uppercase">Caption</label>
+                        <textarea
+                          value={selectedItem.caption || ""}
+                          onChange={(e) => editMeta('caption', e.target.value)}
+                          rows={2}
+                          className="w-full bg-white border border-[#c3c4c7] px-2 py-1 text-[12px] outline-none focus:border-[#2271b1]"
+                        />
+                        <p className={`text-[10px] italic ${saveState === 'error' ? 'text-[#d63638] font-bold not-italic' : 'text-[#646970]'}`}>
+                          {saveState === 'saving' ? 'Saving...'
+                            : saveState === 'saved' ? 'Saved. The live site uses this alt text.'
+                            : saveState === 'error' ? 'Not saved - check you are still logged in, then type again.'
+                            : 'Changes are saved automatically.'}
+                        </p>
                      </div>
                      <div className="space-y-1">
                         <label className="text-[11px] font-bold text-[#646970] uppercase">File URL</label>
@@ -274,7 +318,7 @@ export default function MediaSelector({ onSelect, onClose, title = "Select Asset
           <div className="flex items-center gap-4">
             {selectedItem && activeTab === 'library' && (
               <button
-                onClick={() => { onSelect(selectedItem); onClose(); }}
+                onClick={() => { flushSave(); onSelect(selectedItem); onClose(); }}
                 className="bg-[#2271b1] text-white text-[13px] px-6 py-1.5 rounded-sm hover:bg-[#135e96] transition-colors font-medium"
               >
                 Select

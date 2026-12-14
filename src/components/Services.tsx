@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -11,6 +12,7 @@ import { stripHtml } from "../lib/utils";
 export default function ServicesSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const { services } = useContent();
+  const altFor = useImageAlt();
 
   const { label, titleLine1, titleLine2, titleLine3, titleItalicWord, description, ctaAll, ctaLearnMore, items = [] } = services || {};
   
@@ -98,7 +100,7 @@ export default function ServicesSection() {
                     {active.image && (
                       <Image
                         src={active.image}
-                        alt={active.name}
+                        alt={altFor(active.image, active.imageAlt || active.name)}
                         fill
                         sizes="(max-width: 1024px) 100vw, 450px"
                         className="object-cover"

@@ -15,6 +15,8 @@ import Page from '@/models/Page';
 import Image from 'next/image';
 import { getRobotsMetadata, buildPageTitle } from "@/lib/seo";
 import { normalizeBlogImage } from '@/lib/blogImage';
+import { getMediaAltMap } from '@/lib/mediaAltServer';
+import { postImageAlt } from '@/lib/mediaAlt';
 
 export async function generateMetadata(): Promise<Metadata> {
   await connectToDatabase();
@@ -79,6 +81,7 @@ import { ogImageList, twImageList } from "@/lib/shareImages";
 
 export default async function BlogsIndexPage() {
   await connectToDatabase();
+  const mediaAlts = await getMediaAltMap();
 
   const [allPosts, pageDoc, content] = await Promise.all([
     Post.find({ status: 'published', isTrashed: { $ne: true } })
@@ -171,7 +174,7 @@ export default async function BlogsIndexPage() {
                   {post.featuredImage ? (
                     <Image
                       src={normalizeBlogImage(post.featuredImage)}
-                      alt={post.title}
+                      alt={postImageAlt(mediaAlts, post)}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover transition-transform duration-700 group-hover:scale-105 group-hover:opacity-80"

@@ -1,4 +1,5 @@
 'use client';
+import { useImageAlt } from "@/context/MediaAltContext";
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -9,6 +10,7 @@ import { servicePageText } from '@/lib/servicePageText';
 
 export default function ServicesHeroSection() {
   const { services: servicesData, globalMetadata, serviceDetailPage } = useContent();
+  const altFor = useImageAlt();
 
   const label = servicesData?.badge || servicesData?.label || "Precision Care & Recovery";
   const title1 = servicesData?.headline?.prefix || servicesData?.titleLine1 || "Therapies";
@@ -51,7 +53,7 @@ export default function ServicesHeroSection() {
         {image && (
           <Image
             src={image}
-            alt={servicesData?.imageAlt || "Precision Care & Recovery"}
+            alt={altFor(image, servicesData?.imageAlt || "Precision Care & Recovery")}
             fill
             className="object-cover object-right lg:object-center opacity-80 filter contrast-105"
             priority

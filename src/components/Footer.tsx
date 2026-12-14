@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useState, useEffect, useRef, type ComponentType } from "react";
 import { useContent } from "../hooks/useContent";
@@ -30,13 +31,14 @@ function sanitizeInlineHtml(html: string): string {
 
 /* ── Logo ──────────────────────────────────────────────── */
 function FooterLogo({ logoUrl, siteTitle, logoText1, logoText2 }: { logoUrl?: string; siteTitle?: string; logoText1?: string; logoText2?: string }) {
+  const altFor = useImageAlt();
   if (logoUrl && (logoUrl.startsWith('http') || logoUrl.startsWith('/uploads') || logoUrl.startsWith('/cdn-images'))) {
     return (
       <Link href="/" className="inline-flex items-center gap-3 mb-4">
         <div className="relative w-[110px] h-[110px] sm:w-[130px] sm:h-[130px] flex items-center justify-center overflow-hidden">
           <img
             src={logoUrl}
-            alt={siteTitle || "410 Muscle Therapy Logo"}
+            alt={altFor(logoUrl, siteTitle || "410 Muscle Therapy Logo")}
             className="object-contain w-full h-full"
           />
         </div>

@@ -17,6 +17,9 @@ export default function MediaDashboard() {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [savedNotice, setSavedNotice] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -57,19 +60,53 @@ export default function MediaDashboard() {
   };
 
   const handleUpdateMetadata = async () => {
-    if (!editingItem) return;
+    if (!editingItem || saving) return;
+    setSaving(true);
+    setSaveError("");
     try {
       const res = await fetch(`/api/admin/media/${editingItem._id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ alt: editingItem.alt, title: editingItem.title, description: editingItem.description })
+        body: JSON.stringify({
+          alt: editingItem.alt || "",
+          title: editingItem.title || "",
+          caption: editingItem.caption || "",
+          description: editingItem.description || "",
+        })
       });
-      if (res.ok) {
-        const updated = await res.json();
-        setMedia(prev => prev.map(m => m._id === updated._id ? updated : m));
-        setEditingItem(null);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setSaveError(res.status === 403
+          ? "Not saved: your account is not allowed to edit media. Log in again or ask an admin."
+          : `Not saved: ${data?.error || `server error (${res.status})`}. Please try again.`);
+        return;
       }
-    } catch (err) { alert("Update failed"); }
+      const updated = await res.json();
+      setMedia(prev => prev.map(m => m._id === updated._id ? updated : m));
+      setEditingItem(null);
+      setSavedNotice("Image details saved. The live site now uses this alt text.");
+      setTimeout(() => setSavedNotice(""), 4000);
+    } catch (err) {
+      setSaveError("Not saved: could not reach the server. Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Closing the details window (X or clicking outside) used to throw away anything typed but not saved.
+  // Now it saves first when something changed.
+  const META_FIELDS = ["alt", "title", "caption", "description"];
+  const closeEditor = () => {
+    if (!editingItem) return;
+    const original = media.find(m => m._id === editingItem._id) || {};
+    const changed = META_FIELDS.some(f => (editingItem[f] || "") !== (original[f] || ""));
+    if (changed) handleUpdateMetadata();
+    else setEditingItem(null);
+  };
+
+  const openEditor = (item: any) => {
+    setSaveError("");
+    setEditingItem(item);
   };
 
   const handleDelete = async (ids: string[]) => {
@@ -113,6 +150,10 @@ export default function MediaDashboard() {
         </button>
         <input type="file" multiple accept="image/*" className="hidden" ref={fileInputRef} onChange={handleUpload} />
       </div>
+
+      {savedNotice && (
+        <div className="bg-white border-l-4 border-[#00a32a] shadow-sm px-3 py-2 text-[13px] text-[#1d2327]">{savedNotice}</div>
+      )}
 
       {/* WP Toolbar Area */}
       <div className="flex items-center justify-between gap-4 py-2">
@@ -163,7 +204,7 @@ export default function MediaDashboard() {
               {filteredMedia.map((item) => (
                 <div
                   key={item._id}
-                  onClick={() => setEditingItem(item)}
+                  onClick={() => openEditor(item)}
                   className={`relative aspect-square border-2 cursor-pointer group bg-[#f0f0f1] ${selectedIds.includes(item._id) ? 'border-[#2271b1]' : 'border-transparent hover:border-[#2271b1]'}`}
                 >
                    <img src={item.url} className="w-full h-full object-cover" alt={item.alt} />
@@ -199,7 +240,7 @@ export default function MediaDashboard() {
                                 <strong className="text-[#2271b1] block">{item.name}</strong>
                                 <span className="text-[#646970] text-[12px]">{item.type.split('/')[1].toUpperCase()}</span>
                                 <div className="flex items-center gap-2 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                   <button onClick={() => setEditingItem(item)} className="text-[#2271b1] hover:underline text-[12px]">Edit</button>
+                                   <button onClick={() => openEditor(item)} className="text-[#2271b1] hover:underline text-[12px]">Edit</button>
                                    <span className="text-[#a7aaad]">|</span>
                                    <button onClick={() => handleDelete([item._id])} className="text-[#d63638] hover:underline text-[12px]">Delete Permanently</button>
                                    <span className="text-[#a7aaad]">|</span>
@@ -222,12 +263,12 @@ export default function MediaDashboard() {
       <AnimatePresence>
          {editingItem && (
            <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setEditingItem(null)} className="absolute inset-0 bg-[#000000cc]" />
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeEditor} className="absolute inset-0 bg-[#000000cc]" />
               <motion.div
                 initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
                 className="relative w-full max-w-6xl h-[90vh] bg-white border border-[#c3c4c7] shadow-2xl flex flex-col lg:flex-row overflow-hidden"
               >
-                 <button onClick={() => setEditingItem(null)} className="absolute top-2 right-2 z-10 p-2 bg-[#f6f7f7] hover:bg-[#d63638] hover:text-white border border-[#c3c4c7] rounded-sm transition-colors">
+                 <button onClick={closeEditor} title="Close (unsaved changes are saved)" className="absolute top-2 right-2 z-10 p-2 bg-[#f6f7f7] hover:bg-[#d63638] hover:text-white border border-[#c3c4c7] rounded-sm transition-colors">
                     <X className="w-5 h-5" />
                  </button>
 
@@ -273,6 +314,8 @@ export default function MediaDashboard() {
                        <div className="space-y-1">
                           <label className="font-semibold block">Caption</label>
                            <textarea
+                             value={editingItem.caption || ""}
+                             onChange={(e) => setEditingItem({ ...editingItem, caption: e.target.value })}
                              className="w-full border border-[#c3c4c7] bg-white px-3 py-2 text-sm rounded-[3px] focus:border-[#2271b1] focus:ring-1 focus:ring-[#2271b1] outline-none shadow-sm transition-all"
                              rows={2}
                            />
@@ -298,7 +341,10 @@ export default function MediaDashboard() {
                     </div>
 
                     <div className="pt-6 flex flex-col gap-2">
-                       <button onClick={handleUpdateMetadata} className="bg-[#2271b1] text-white py-1.5 px-4 rounded-[3px] font-bold hover:bg-[#135e96] transition-colors">Save Details</button>
+                       {saveError && (
+                         <p className="text-[12px] text-[#d63638] bg-[#fcf0f1] border-l-4 border-[#d63638] px-2 py-1.5">{saveError}</p>
+                       )}
+                       <button onClick={handleUpdateMetadata} disabled={saving} className="bg-[#2271b1] text-white py-1.5 px-4 rounded-[3px] font-bold hover:bg-[#135e96] transition-colors disabled:opacity-60">{saving ? "Saving..." : "Save Details"}</button>
                        <button onClick={() => handleDelete([editingItem._id])} className="text-[#d63638] text-[13px] underline hover:no-underline">Delete Permanently</button>
                     </div>
                  </div>

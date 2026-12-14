@@ -96,6 +96,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 import { ContentProvider } from "@/context/ContentContext";
+import { MediaAltProvider } from "@/context/MediaAltContext";
+import { getMediaAltMap } from "@/lib/mediaAltServer";
 
 export default async function RootLayout({
   children,
@@ -174,6 +176,9 @@ export default async function RootLayout({
     console.error("Failed to fetch initial data for provider", e);
   }
 
+  // Media Library alt text: every image on the site uses it (see src/lib/mediaAlt.ts).
+  const mediaAlts = await getMediaAltMap();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -184,6 +189,7 @@ export default async function RootLayout({
       <body className={`${spaceGrotesk.variable} ${dmSans.variable} antialiased`}>
         {/* ── CMS-managed body_start scripts ── */}
         <SiteScriptsRenderer scripts={effectiveBodyStartScripts} location="body_start" />
+        <MediaAltProvider map={mediaAlts}>
         <ContentProvider initialData={initialGlobalData} initialBlogs={initialBlogs}>
           <Providers>
             <div className="relative min-h-screen flex flex-col">
@@ -205,6 +211,7 @@ export default async function RootLayout({
             </div>
           </Providers>
         </ContentProvider>
+        </MediaAltProvider>
 
         {/* ── CMS-managed body_end scripts ── */}
         <SiteScriptsRenderer scripts={bodyEndScripts} location="body_end" />

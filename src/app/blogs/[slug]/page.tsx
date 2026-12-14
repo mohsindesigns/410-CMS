@@ -31,6 +31,8 @@ import { BASE_URL } from "@/lib/constants";
 import { makeLinksDoFollow, cleanMojibake, cleanContentLinks } from "@/lib/utils";
 import { getRobotsMetadata, buildPageTitle, resolvePostCanonical, smartDescription, tidyDescription } from "@/lib/seo";
 import { normalizeBlogImage } from "@/lib/blogImage";
+import { getMediaAltMap } from "@/lib/mediaAltServer";
+import { pickAlt, postImageAlt, applyLibraryAlts } from "@/lib/mediaAlt";
 import { parseCustomSchema, serializeJsonLd, customSchemaMode } from "@/lib/schema-generator";
 
 export const revalidate = 3600; // cached for an hour; admin saves refresh pages immediately via revalidatePath
@@ -116,6 +118,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   await connectToDatabase();
+  const mediaAlts = await getMediaAltMap();
 
   // 1. Fetch Post from MongoDB
   const post = await Post.findOne({
@@ -497,6 +500,8 @@ export default async function BlogPostPage({ params }: Props) {
   });
 
   processedContent = cleanContentLinks(cleanMojibake(makeLinksDoFollow(processedContent)));
+  // Pictures inside the article get their current Media Library alt text.
+  processedContent = applyLibraryAlts(processedContent, mediaAlts);
 
   // Tables from the editor: wrap each one so a wide table scrolls sideways on a phone instead of widening the page.
   processedContent = processedContent
@@ -604,7 +609,7 @@ export default async function BlogPostPage({ params }: Props) {
           {featuredImage && (
             <img
               src={featuredImage}
-              alt={post.title}
+              alt={postImageAlt(mediaAlts, post)}
               className="block w-full h-auto"
             />
           )}
@@ -643,7 +648,7 @@ export default async function BlogPostPage({ params }: Props) {
               {authorPhoto ? (
                 <img
                   src={authorPhoto}
-                  alt={`${authorInfo.name}, ${authorInfo.role}`}
+                  alt={pickAlt(mediaAlts, authorPhoto, `${authorInfo.name}, ${authorInfo.role}`)}
                   width={64}
                   height={64}
                   loading="lazy"
@@ -798,7 +803,7 @@ export default async function BlogPostPage({ params }: Props) {
                     {rPost.image && (
                       <img
                         src={rPost.image}
-                        alt={rPost.title}
+                        alt={pickAlt(mediaAlts, rPost.image, rPost.title)}
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
                     )}

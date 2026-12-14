@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useRef, useEffect, useState } from "react";
 import { useContent } from "../../hooks/useContent";
@@ -65,7 +66,8 @@ const ParallaxLayer = ({ children, speed = 0.1, className = "", sectionRef }: an
   );
 };
 
-const TeamPortrait = ({ image, title, badge1, badge2, alignRight = false }: any) => {
+const TeamPortrait = ({ image, title, imageAlt, badge1, badge2, alignRight = false }: any) => {
+  const altFor = useImageAlt();
   const [isHovered, setIsHovered] = useState(false);
   const ref = useRef<any>(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
@@ -78,7 +80,7 @@ const TeamPortrait = ({ image, title, badge1, badge2, alignRight = false }: any)
           {image && (
             <motion.img 
               src={image} 
-              alt={title} 
+              alt={altFor(image, imageAlt || title)} 
               animate={isHovered ? { scale: 1.05 } : { scale: 1 }} 
               transition={{ duration: 1.5, ease: "easeOut" }} 
               className="w-full h-[280px] min-[350px]:h-[380px] sm:h-[450px] lg:h-[550px] object-cover" 
@@ -198,6 +200,7 @@ export default function TeamTemplate({ pageData, params }: { pageData?: any, par
                         : ""
                     }
                     title={`${member.name} - ${member.role}`}
+                    imageAlt={member.imageAlt}
                     badge1={member.badge1}
                     badge2={member.badge2}
                     alignRight={alignRight}

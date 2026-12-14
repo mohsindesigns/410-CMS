@@ -1,4 +1,5 @@
 'use client';
+import { useImageAlt } from "@/context/MediaAltContext";
 import { useEffect, useState, Fragment } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,6 +9,7 @@ import { motion } from 'framer-motion';
 
 export default function StickyServicesSection() {
   const { services: servicesData, globalMetadata } = useContent();
+  const altFor = useImageAlt();
   
   // Filter active and published services dynamically, ensuring ascending numerical order (01 to 10)
   const rawItems = (servicesData?.services && Array.isArray(servicesData.services) && servicesData.services.length > 0)
@@ -219,7 +221,7 @@ export default function StickyServicesSection() {
                   {service.image && (
                     <Image
                       src={service.image}
-                      alt={service.name}
+                      alt={altFor(service.image, service.imageAlt || service.name)}
                       fill
                       sizes="(max-width: 1024px) 100vw, 42vw"
                       className="object-cover object-center group-hover/img:scale-105 transition-transform duration-700 opacity-90 group-hover/img:opacity-100"

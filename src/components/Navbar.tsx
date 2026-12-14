@@ -1,4 +1,5 @@
 "use client"
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
@@ -20,6 +21,7 @@ const menuLabelOf = (service: any): string =>
 
 const Navbar = () => {
   const content = useContent();
+  const altFor = useImageAlt();
   const { navbar, services: servicesData, globalMetadata } = content;
   // CMS CTA link wins; only when none is set fall back to the booking page.
   const ctaHref: string = navbar.ctaLink || globalMetadata?.bookingUrl || BUSINESS.bookingUrl;
@@ -136,7 +138,7 @@ const Navbar = () => {
               <div className="relative h-[85px] w-[85px] min-[400px]:w-[110px] min-[400px]:h-[110px] sm:w-[150px] sm:h-[150px] flex items-center justify-center overflow-hidden">
                 <img
                   src={navbar.logo}
-                  alt={navbar.siteTitle || "410 Muscle Therapy Logo"}
+                  alt={altFor(navbar.logo, navbar.siteTitle || "410 Muscle Therapy Logo")}
                   className="object-contain w-full h-full"
                 />
               </div>

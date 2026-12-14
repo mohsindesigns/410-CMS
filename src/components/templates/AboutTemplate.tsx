@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
@@ -186,6 +187,7 @@ const Hero = ({ content: passedContent }: { content?: any }) => {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 150]);
   const textY = useTransform(scrollY, [0, 500], [0, -50]);
+  const altFor = useImageAlt();
   const { aboutPage } = useContent();
   const hero = passedContent || aboutPage?.hero || { headline: {}, stats: [], phone: "" };
 
@@ -196,13 +198,13 @@ const Hero = ({ content: passedContent }: { content?: any }) => {
           {!hero.bgImage ? null : (hero.bgImage.startsWith('http') || hero.bgImage.startsWith('/uploads') || hero.bgImage.startsWith('/cdn-images')) ? (
             <img
               src={hero.bgImage}
-              alt={hero.bgImageAlt || "410 Muscle Therapy Interior"}
+              alt={altFor(hero.bgImage, hero.bgImageAlt || "410 Muscle Therapy Interior")}
               className="object-cover w-full h-full opacity-20 sm:opacity-30 scale-110 grayscale-[0.5]"
             />
           ) : (
             <Image
               src={hero.bgImage}
-              alt={hero.bgImageAlt || "410 Muscle Therapy Interior"}
+              alt={altFor(hero.bgImage, hero.bgImageAlt || "410 Muscle Therapy Interior")}
               fill
               quality={100}
               className="object-cover opacity-20 sm:opacity-30 scale-110 grayscale-[0.5]"
@@ -315,6 +317,7 @@ const Hero = ({ content: passedContent }: { content?: any }) => {
 
 // ==================== FOUNDER PORTRAIT ====================
 const FounderPortrait = ({ content }: { content?: any }) => {
+  const altFor = useImageAlt();
   const [isHovered, setIsHovered] = useState(false);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
@@ -337,14 +340,14 @@ const FounderPortrait = ({ content }: { content?: any }) => {
           {story.portrait?.image && (story.portrait.image.startsWith('http') || story.portrait.image.startsWith('/uploads') || story.portrait.image.startsWith('/cdn-images')) ? (
             <img
               src={story.portrait.image}
-              alt={story.portrait?.alt || story.founder?.name || "Founder"}
+              alt={altFor(story.portrait?.image, story.portrait?.alt || story.founder?.name || "Founder")}
               className="object-cover w-full h-full"
             />
           ) : (
             story.portrait?.image && (
               <Image
                 src={story.portrait?.image}
-                alt={story.portrait?.alt || story.founder?.name || "Founder"}
+                alt={altFor(story.portrait?.image, story.portrait?.alt || story.founder?.name || "Founder")}
                 className="object-cover"
                 fill
                 quality={100}
@@ -669,6 +672,7 @@ const RecognitionMarquee = ({ content: passedContent }: { content?: any }) => {
 // ==================== SERVICE CARD ====================
 const ServiceCard = ({ service, index }: { service: any; index: number }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const altFor = useImageAlt();
   if (!service) return null;
 
   // Get the image - prioritize overviewImage, then fall back to imported images
@@ -706,7 +710,7 @@ const ServiceCard = ({ service, index }: { service: any; index: number }) => {
           <div className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 shadow-lg transition-all duration-700 group-hover:shadow-2xl">
             <img
               src={service.overviewImage}
-              alt={service.title}
+              alt={altFor(service.overviewImage, service.overviewImageAlt || service.title)}
               className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
             />
 

@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -8,6 +9,7 @@ import { useContent } from "../hooks/useContent";
 
 export default function Leadership() {
   const { leadership, globalMetadata } = useContent();
+  const altFor = useImageAlt();
 
   const {
     label,
@@ -68,7 +70,7 @@ export default function Leadership() {
               {image && (
                 <Image
                   src={image}
-                  alt={imageAlt}
+                  alt={altFor(image, imageAlt)}
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover object-top transition-transform duration-750 group-hover:scale-105"

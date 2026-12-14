@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -29,6 +30,7 @@ export default function RecommendedServices({
   prevLabel: string;
   nextLabel: string;
 }) {
+  const altFor = useImageAlt();
   const [index, setIndex] = useState(0);
   const [perView, setPerView] = useState(3);
 
@@ -64,7 +66,7 @@ export default function RecommendedServices({
                     {rel.image && (
                       <Image
                         src={rel.image}
-                        alt={rel.label}
+                        alt={altFor(rel.image, rel.label)}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"

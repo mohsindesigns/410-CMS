@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -10,6 +11,7 @@ import { stripHtml } from "../lib/utils";
 export default function HowItWorksSection() {
   const [activeIdx, setActiveIdx] = useState(0);
   const { process } = useContent();
+  const altFor = useImageAlt();
 
   const {
     label = "THE CLINICAL PROCESS",
@@ -96,7 +98,7 @@ export default function HowItWorksSection() {
                 >
                   <Image
                     src={activeImage}
-                    alt={stripHtml(items[activeIdx]?.title) || "Recovery Phase"}
+                    alt={altFor(activeImage, items[activeIdx]?.imageAlt || stripHtml(items[activeIdx]?.title) || "Recovery Phase")}
                     fill
                     sizes="45vw"
                     className="object-cover"
@@ -157,7 +159,7 @@ export default function HowItWorksSection() {
                     <div className="md:hidden relative w-full h-[180px] rounded-lg overflow-hidden my-3 border border-border-light">
                       <Image
                         src={step.image}
-                        alt={stripHtml(step.title) || "Recovery Phase"}
+                        alt={altFor(step.image, step.imageAlt || stripHtml(step.title) || "Recovery Phase")}
                         fill
                         sizes="100vw"
                         className="object-cover"

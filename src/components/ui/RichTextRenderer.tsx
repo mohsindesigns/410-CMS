@@ -3,6 +3,7 @@
 import React from "react";
 import DOMPurify from "dompurify";
 import { makeLinksDoFollow, cleanMojibake } from "@/lib/utils";
+import { useApplyLibraryAlts } from "@/context/MediaAltContext";
 
 interface RichTextRendererProps {
   content: string | string[];
@@ -11,16 +12,19 @@ interface RichTextRendererProps {
 }
 
 export default function RichTextRenderer({ content, className = "", stripParagraphs = false }: RichTextRendererProps) {
+  // Pictures inside the text get their current Media Library alt text.
+  const withLibraryAlts = useApplyLibraryAlts();
+
   // Safe sanitize helper that handles Next.js ESM/CJS interop and SSR
   const safeSanitize = (html: string) => {
-    if (typeof window === "undefined") return html;
-    
+    if (typeof window === "undefined") return withLibraryAlts(html);
+
     // Handle different import patterns (default vs named)
     const purify = (DOMPurify as any).default || DOMPurify;
     if (purify && typeof purify.sanitize === "function") {
-      return purify.sanitize(html);
+      return purify.sanitize(withLibraryAlts(html));
     }
-    return html;
+    return withLibraryAlts(html);
   };
 
   // Handle array of strings (legacy bio/description pattern)

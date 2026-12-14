@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
@@ -39,6 +40,7 @@ export default function BlogSection({
   posts = [],
   viewAllLink = "/blogs/",
 }: BlogSectionProps) {
+  const altFor = useImageAlt();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [cardsPerView, setCardsPerView] = useState(3);
 
@@ -152,7 +154,7 @@ export default function BlogSection({
                         {post.featuredImage ? (
                           <Image
                             src={normalizeBlogImage(post.featuredImage)}
-                            alt={post.title}
+                            alt={altFor(post.featuredImage, post.title)}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             className="object-cover transition-transform duration-500 group-hover:scale-105"

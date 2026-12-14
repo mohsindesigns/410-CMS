@@ -1,4 +1,5 @@
 "use client";
+import { useImageAlt } from "@/context/MediaAltContext";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -11,6 +12,7 @@ import { stripHtml } from "../lib/utils";
 /** Home-page section showing the continuing-education certificates (managed in Admin > Pages > Home > Certificates). */
 export default function Certificates() {
   const content = useContent() as any;
+  const altFor = useImageAlt();
   const cfg = resolveCertificates(content?.certificates);
   const items = cfg.items;
   const [open, setOpen] = useState<number | null>(null);
@@ -74,7 +76,7 @@ export default function Certificates() {
                   <div className="relative w-full aspect-[1200/927] bg-white border-b border-border-light/60 overflow-hidden">
                     <Image
                       src={c.image}
-                      alt={c.alt || `${cfg.altPrefix}: ${stripHtml(c.title)}`}
+                      alt={altFor(c.image, c.alt || `${cfg.altPrefix}: ${stripHtml(c.title)}`)}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       className="object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"
@@ -143,7 +145,7 @@ export default function Certificates() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={current.image}
-                alt={current.alt || `${cfg.altPrefix}: ${stripHtml(current.title)}`}
+                alt={altFor(current.image, current.alt || `${cfg.altPrefix}: ${stripHtml(current.title)}`)}
                 className="max-h-[82vh] w-auto max-w-full object-contain rounded-sm bg-white shadow-2xl"
               />
               <figcaption className="text-white/80 text-[13px] text-center">
